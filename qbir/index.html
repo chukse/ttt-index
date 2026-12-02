@@ -178,7 +178,7 @@ sup.r-top{color:var(--gold)} sup.r-good{color:var(--cool)} sup.r-mid{color:var(-
 /* ===== FINANCIAL-TERMINAL LAYER — Towel Terminal palette, Bloomberg/Robinhood/TradingView UX ===== */
 #yearsel,#qsearch,.xbtn,.btnk{border-radius:4px} .tierbadge{border-radius:3px}
 /* scrolling market ticker */
-.tkwrap{position:sticky;top:0;z-index:39;display:flex;align-items:stretch;height:30px;background:var(--panel);border-bottom:1px solid var(--line2);overflow:hidden}
+.tkwrap{display:flex;align-items:stretch;height:30px;background:var(--panel);border-bottom:1px solid var(--line2);overflow:hidden}
 .tklead{display:flex;align-items:center;gap:7px;padding:0 13px;font-family:var(--disp);font-size:11px;letter-spacing:.16em;color:#17120a;background:var(--gold);white-space:nowrap;flex-shrink:0}
 .tklead::before{content:"";width:6px;height:6px;border-radius:50%;background:#17120a}
 .tkvp{position:relative;flex:1;overflow:hidden}
@@ -194,7 +194,7 @@ sup.r-top{color:var(--gold)} sup.r-good{color:var(--cool)} sup.r-mid{color:var(-
 .mv.up{color:var(--gold)} .mv.dn{color:var(--brick)} .mv.flat{color:var(--faint)}
 /* denser, framed terminal grid; header sits below the pinned ticker */
 table.kp{border:1px solid var(--line2)}
-.kp thead th{top:30px;background:var(--panel2);font-size:10px;letter-spacing:.05em;padding:7px 9px}
+.kp thead th{top:0;background:var(--panel2);font-size:10px;letter-spacing:.05em;padding:7px 9px}
 .kp thead th.active{color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
 .kp tbody td{padding:4px 9px} .kp tbody tr:hover{background:var(--panel2)}
 /* quote-card detail (Robinhood) — the grade is the "price" */
