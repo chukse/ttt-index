@@ -135,6 +135,18 @@ a{color:inherit;text-decoration:none}
 @media (max-width:820px){.prods,.why,.tiers{grid-template-columns:1fr}.navlinks a:not(.cta){display:none}}
 @media (max-width:560px){.wrap{padding:0 16px}.navin{padding:12px 16px}.navin .brand b{font-size:14.5px;letter-spacing:.02em}.hero{padding:54px 0 44px}.hero .cta{flex-direction:column;align-items:stretch}.hero .cta .btn{width:100%;justify-content:center}.liveboard{max-width:100%}.lbrow{padding:8px 14px}.lbrow .nm{font-size:14.5px}.lbrow .gr{font-size:18px}.sec{padding:48px 0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ===== FINANCIAL-TERMINAL TICKER — Towel Terminal palette, a live market strip under the nav ===== */
+.tkwrap{display:flex;align-items:stretch;height:32px;background:var(--panel);border-bottom:1px solid var(--line2);overflow:hidden}
+.tklead{display:flex;align-items:center;gap:7px;padding:0 16px;font-family:var(--disp);font-size:11px;letter-spacing:.16em;color:#17120a;background:var(--gold);white-space:nowrap;flex-shrink:0}
+.tklead::before{content:"";width:6px;height:6px;border-radius:50%;background:#17120a}
+.tkvp{position:relative;flex:1;overflow:hidden}
+.tk{position:absolute;top:0;height:32px;display:flex;align-items:center;white-space:nowrap;animation:tkscroll 60s linear infinite;will-change:transform}
+.tkvp:hover .tk{animation-play-state:paused}
+.tkitem{display:inline-flex;align-items:baseline;gap:7px;padding:0 16px;border-right:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
+.tkitem .tnm{color:var(--dim);font-weight:600} .tkitem .tgr{font-weight:700} .tkitem:hover .tnm{color:var(--ink)}
+@keyframes tkscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){ .tk{animation:none} .tklead::before{animation:none} }
 </style>
 </head>
 <body>
@@ -149,6 +161,8 @@ a{color:inherit;text-decoration:none}
     <a href="#membership" class="cta">Membership</a>
   </div>
 </div></nav>
+
+<a class="tkwrap" href="qbir/" aria-label="Open the QBIR board"><span class="tklead">QBIR&nbsp;LIVE</span><div class="tkvp"><div class="tk" id="ticker"></div></div></a>
 
 <header class="hero"><div class="wrap">
   <div class="stars" id="hs" aria-hidden="true"></div>
@@ -236,17 +250,29 @@ a{color:inherit;text-decoration:none}
   <span class="ft2">Sports stories told through data.</span>
   <nav class="fr"><a href="qbir/">QBIR</a><a href="coaches/">Coaches</a><a href="prospects/">Prospects</a><a href="method.html">Method</a><a href="https://throwinthetowel214.substack.com" target="_blank" rel="noopener">Substack</a></nav>
 </div></footer>
-<script id="landing-peek" type="application/json">{"meta":{"season":2026,"through_week":12},"qbs":[{"rank":1,"name":"B.Purdy","team":"SF","grade":96.5},{"rank":2,"name":"J.Burrow","team":"CIN","grade":94.8},{"rank":3,"name":"L.Jackson","team":"BAL","grade":88.9},{"rank":4,"name":"D.Maye","team":"NE","grade":88.6},{"rank":5,"name":"D.Prescott","team":"DAL","grade":87.9},{"rank":6,"name":"C.Stroud","team":"HOU","grade":87.0},{"rank":7,"name":"J.Allen","team":"BUF","grade":84.7},{"rank":8,"name":"K.Cousins","team":"LV","grade":83.6}]}</script>
+<script id="landing-peek" type="application/json">{"meta":{"season":2026,"through_week":12},"qbs":[{"rank":1,"name":"B.Purdy","team":"SF","grade":96.3},{"rank":2,"name":"J.Burrow","team":"CIN","grade":94.3},{"rank":3,"name":"L.Jackson","team":"BAL","grade":88.9},{"rank":4,"name":"D.Maye","team":"NE","grade":88.6},{"rank":5,"name":"D.Prescott","team":"DAL","grade":87.9},{"rank":6,"name":"C.Stroud","team":"HOU","grade":86.5},{"rank":7,"name":"J.Allen","team":"BUF","grade":84.8},{"rank":8,"name":"K.Cousins","team":"LV","grade":83.5}]}</script>
 <script>
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l2.95 6.3 6.85.72-5.1 4.64 1.43 6.74L12 17.6l-6.13 3-1.43-6.74-5.1-4.64 6.85-.72z"/></svg>';
 document.getElementById('hs').innerHTML=STAR.repeat(5);
 document.getElementById('fs').innerHTML=STAR.repeat(5);
 function tier(g){return g>=87?'t-elite':g>=79?'t-good':g>=72?'t-mid':'t-low'}
+// the market strip under the nav — reads the same embedded peek, scrolls the QBIR board as a live tape
+function renderTicker(d){
+  const el=document.getElementById('ticker'); if(!el||!d||!d.qbs||!d.qbs.length)return;
+  const qs=[...d.qbs].sort((a,b)=>a.rank-b.rank);
+  const item=q=>{const tc=q.grade>=87?'var(--gold-br)':q.grade<72?'var(--brick)':'var(--ink)', nm=q.last||q.name.split(' ').slice(-1)[0];
+    return `<span class="tkitem"><span class="tnm">${q.team} ${nm}</span><span class="tgr" style="color:${tc}">${q.grade.toFixed(1)}</span></span>`;};
+  // repeat the (short) peek list so one half of the loop is wider than the viewport — seamless scroll
+  let seq=[]; while(seq.length<Math.max(20,qs.length*2))seq=seq.concat(qs);
+  const half=seq.map(item).join(''); el.innerHTML=half+half;
+  el.style.animationDuration=Math.max(26,seq.length*2.4)+'s';
+}
 (async()=>{
   const paint=(d)=>{const top=d.qbs.slice(0,8), m=d.meta;
     document.getElementById('liveboard').innerHTML=
       `<div class="lbhead"><span class="livedot"></span>QBIR leaderboard · ${m.season} · Wk ${m.through_week}<a href="qbir/">Full board →</a></div>`+
-      top.map(q=>`<div class="lbrow"><span class="rk">${q.rank}</span><span><span class="nm">${q.name}</span><span class="tm">${q.team}</span></span><span class="gr ${tier(q.grade)}">${q.grade.toFixed(1)}</span></div>`).join('');};
+      top.map(q=>`<div class="lbrow"><span class="rk">${q.rank}</span><span><span class="nm">${q.name}</span><span class="tm">${q.team}</span></span><span class="gr ${tier(q.grade)}">${q.grade.toFixed(1)}</span></div>`).join('');
+    renderTicker(d);};
   const el=document.getElementById('landing-peek');
   if(el){try{paint(JSON.parse(el.textContent));return;}catch(e){}}
   for(const p of ['qbir/data/qbir.json','data/qbir.json']){

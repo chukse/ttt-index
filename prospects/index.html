@@ -181,6 +181,37 @@ sup.r-top{color:var(--gold)} sup.r-good{color:var(--cool)} sup.r-mid{color:var(-
 .amfeat{list-style:none;margin:16px 0 0;padding:0}
 .amfeat li{font-size:13.5px;color:var(--dim);padding:7px 0;border-top:1px solid var(--line);display:flex;gap:9px}
 .amfeat li::before{content:"\203A";color:var(--gold);font-weight:700}
+
+/* ===== FINANCIAL-TERMINAL LAYER — Towel Terminal palette, Bloomberg/Robinhood/TradingView UX ===== */
+#qsearch,.xbtn,.btnk,.tab,.segit{border-radius:4px} .tierbadge{border-radius:3px}
+/* scrolling market ticker */
+.tkwrap{display:flex;align-items:stretch;height:30px;background:var(--panel);border-bottom:1px solid var(--line2);overflow:hidden}
+.tklead{display:flex;align-items:center;gap:7px;padding:0 13px;font-family:var(--disp);font-size:11px;letter-spacing:.14em;color:#17120a;background:var(--gold);white-space:nowrap;flex-shrink:0}
+.tklead::before{content:"";width:6px;height:6px;border-radius:50%;background:#17120a}
+.tkvp{position:relative;flex:1;overflow:hidden}
+.tk{position:absolute;top:0;height:30px;display:flex;align-items:center;white-space:nowrap;animation:tkscroll 70s linear infinite;will-change:transform}
+.tkvp:hover .tk{animation-play-state:paused}
+.tkitem{display:inline-flex;align-items:baseline;gap:7px;padding:0 15px;border-right:1px solid var(--line);font-family:var(--mono);font-size:12px;cursor:pointer}
+.tkitem .tnm{color:var(--dim);font-weight:600} .tkitem .tgr{font-weight:700} .tkitem:hover .tnm{color:var(--ink)}
+@keyframes tkscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tpulse{0%,100%{opacity:1}50%{opacity:.2}}
+/* denser, framed terminal grid */
+table.kp{border:1px solid var(--line2)}
+.kp thead th{top:0;background:var(--panel2,#1E2042);font-size:10px;letter-spacing:.05em;padding:7px 9px}
+.kp thead th.active{color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+.kp tbody td{padding:5px 9px} .kp tbody tr:hover{background:#1E2042}
+/* quote-card detail */
+.sheet{width:min(460px,95vw)}
+/* fixed terminal status bar (Bloomberg footer) */
+.statusbar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:24px;display:flex;align-items:center;background:var(--panel);border-top:1px solid var(--line2);font-family:var(--mono);font-size:11px;color:var(--faint);overflow:hidden}
+.statusbar .sseg{padding:0 13px;border-right:1px solid var(--line);white-space:nowrap;height:100%;display:flex;align-items:center}
+.statusbar .sseg b{color:var(--ink);font-weight:600} .statusbar .sseg .g{color:var(--gold)}
+.statusbar .slive{color:var(--gold);font-weight:700;letter-spacing:.08em}
+.statusbar .slive::before{content:"●";margin-right:6px;font-size:9px;animation:tpulse 1.6s infinite}
+.statusbar .sgrow{flex:1;border-right:0}
+body{padding-bottom:24px}
+@media (max-width:820px){ .statusbar .sseg{padding:0 9px;font-size:10px} .statusbar .shide{display:none} }
+@media (prefers-reduced-motion:reduce){ .tk{animation:none} .tklead::before,.statusbar .slive::before{animation:none} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../ttt-entitlements.js"></script>
@@ -202,6 +233,8 @@ sup.r-top{color:var(--gold)} sup.r-good{color:var(--cool)} sup.r-mid{color:var(-
     <div class="acct" id="acct"></div>
   </div>
 </header>
+
+<div class="tkwrap" aria-hidden="true"><div class="tklead">PROSPECT&nbsp;INDEX</div><div class="tkvp"><div class="tk" id="ticker"></div></div></div>
 
 <div class="tabs" id="tabs"></div>
 
@@ -335,6 +368,33 @@ function render(){
   }).join('');
   document.getElementById('tbody').innerHTML=rows||`<tr><td colspan="12" style="padding:40px;text-align:center;color:var(--faint)">No ${CUR} matches${QSEARCH?' “'+QSEARCH+'”':''}.</td></tr>`;
   document.querySelectorAll('#tbody tr[data-r]').forEach(tr=>tr.onclick=()=>openSheet(+tr.getAttribute('data-r')));
+  renderTicker(); updateStatus();
+}
+// ----- financial-terminal chrome: scrolling market ticker + status bar (read the same board) -----
+// Ticker = the SCORE market for the current position; only rebuilds when the board changes
+// (position / eligibility), so sorting or searching won't restart the scroll.
+let _tkSig='';
+function renderTicker(){
+  const el=document.getElementById('ticker'); if(!el||!DATA)return;
+  const sig=CUR+'|'+ELIG;
+  if(sig===_tkSig && el.children.length)return;
+  _tkSig=sig;
+  const b=board(); let ps=[...b.players]; if(ELIG==='elig')ps=ps.filter(p=>p.eligible);
+  ps=ps.sort((a,b2)=>a.rank-b2.rank).slice(0,26);
+  if(!ps.length){el.innerHTML='';return;}
+  const item=p=>{
+    const tc=p.score>=80?'var(--gold-br)':p.score<50?'var(--brick)':'var(--ink)', nm=p.player.split(' ').slice(-1)[0];
+    return `<span class="tkitem" data-r="${p.rank}"><span class="tnm">${p.team} ${nm}</span><span class="tgr" style="color:${tc}">${p.score.toFixed(1)}</span></span>`;
+  };
+  const html=ps.map(item).join(''); el.innerHTML=html+html;
+  el.querySelectorAll('.tkitem').forEach(t=>t.onclick=()=>openSheet(+t.getAttribute('data-r')));
+  el.style.animationDuration=Math.max(32,ps.length*2.3)+'s';
+}
+function updateStatus(){
+  const sb=document.getElementById('statusbar'); if(!sb||!DATA)return;
+  const b=board(), m=DATA.meta, top=[...b.players].sort((a,b2)=>a.rank-b2.rank)[0];
+  const topTxt=top?`${top.player.split(' ').slice(-1)[0]} ${top.score.toFixed(1)}`:'—';
+  sb.innerHTML=`<span class="sseg slive">LIVE</span><span class="sseg">PROSPECT INDEX</span><span class="sseg shide">${POSNAME[CUR]||CUR}</span><span class="sseg"><b>${b.players.length}</b> PROSPECTS</span><span class="sseg">AUC <span class="g">${b.auc.toFixed(2)}</span></span><span class="sseg shide">#1 <span class="g">${topTxt}</span></span><span class="sseg sgrow"></span><span class="sseg shide">${m.season||''}</span>`;
 }
 
 function openSheet(rank){
@@ -432,5 +492,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
   const _q=new URLSearchParams(location.search); if(_q.get('upgraded')==='1'||_q.get('sub')==='ok'){let n=0;const iv=setInterval(async()=>{if(window.TTT)await TTT.init(sb);paintExport();renderAcct(SESSION);if((window.TTT&&TTT.has('index_depth'))||++n>5)clearInterval(iv);},1500);}
 })();
 </script>
+<div class="statusbar" id="statusbar" aria-hidden="true"></div>
 </body>
 </html>
