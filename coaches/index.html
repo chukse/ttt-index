@@ -252,6 +252,17 @@ function pcChip(c){if(scope==='college')return '';const sr=c.role||'',calls=!!c.
   return `<span class="pc">${sr||''}</span>`;}
 function cols(){if(scope==='college')return side==='offense'?CO_OFF:CO_DEF;return side==='offense'?OFF_COLS:DEF_COLS}
 function rawBoard(){return (DATA?(side==='offense'?DATA.offense:DATA.defense):null)||[]}
+// College: a head coach runs the WHOLE PROGRAM, so he has no scheme value of his own — it belongs to
+// his play-caller. Borrow the current OC's (offense board) / DC's (defense board) scheme value onto his
+// row so the column isn't a mystery blank, tagged with whose scheme it actually is.
+function borrowedScheme(c){
+  if(scope!=='college') return null;
+  const team=c.status==='team'?c.cur_team:c.team; if(!team) return null;
+  const want=side==='offense'?'OC':'DC';
+  const co=rawBoard().find(x=>x.coach!==c.coach && x.scheme_value!=null
+    && (x.cur_team===team||x.team===team) && ((x.cur_role||x.role)===want));
+  return co?{sv:co.scheme_value,conf:co.scheme_value_conf,name:co.coach,rk:(co.ranks||{}).scheme_value}:null;
+}
 // Year view: swap each coach's averaged metrics for that season's (_byseason), re-rank within the
 // season's field. Metrics with no per-season breakdown (scheme_value) keep their multi-year value.
 function board(){
@@ -437,10 +448,17 @@ function render(){
   else cs.sort((a,b)=>((sval(a,sortKey)-sval(b,sortKey))*sortDir));
   let rows=cs.map((c,i)=>{
     const emp=c.status==='team', dteam=emp?c.cur_team:c.team, col=TEAMCOL[dteam]||'#888', role=emp?c.cur_role:'FA';
+    const bsch=(scope==='college' && c.scheme_value==null)?borrowedScheme(c):null;   // whole-program HC → borrow the play-caller's scheme value
     let cells=C.map(cc=>{const v=c[cc.id];
       if(cc.id in CONF_COLS){
         const conf=c[CONF_COLS[cc.id]];
-        if(v==null)return `<td class="${cc.grp?'grp':''}"><span class="val sm">—</span></td>`;
+        if(v==null){
+          if(cc.id==='scheme_value'&&bsch){
+            const bm=(bsch.conf==='nr'||bsch.conf==='low')?'<span class="lcmark">◦</span>':'';
+            return `<td class="${cc.grp?'grp':''}" title="Whole-program coach — the ${side} scheme value is credited to the play-caller, ${bsch.name}, not the head coach."><span class="val ${bsch.sv>=0?'c-ep pos':'c-ep neg'}" style="opacity:.66;font-style:italic">${cc.fmt(bsch.sv)}${bm}</span><sup class="rk ${rkClass(bsch.rk,cs.length)}">${bsch.rk||'—'}</sup></td>`;
+          }
+          return `<td class="${cc.grp?'grp':''}"><span class="val sm">—</span></td>`;
+        }
         const rk0=(c.ranks||{})[cc.id];
         const cls=conf==='nr'?'val nr':conf==='low'?`val ${v>=0?'c-ep pos':'c-ep neg'} lowconf`:`val ${v>=0?'c-ep pos':'c-ep neg'}`;
         const mark=(conf==='nr'||conf==='low')?'<span class="lcmark">◦</span>':'';
@@ -454,7 +472,7 @@ function render(){
     const meta=emp?(sameTeam?`${c.cur_team} · ${c.seasons} season${c.seasons>1?'s':''}`:`${c.cur_team} · scheme from ${c.teams.join('/')}`):`Free agent · last ${c.team} '${String(c.last_season).slice(2)}`;
     return `<tr data-c="${encodeURIComponent(c.coach)}">
       <td class="lt c-rk num">${i+1}</td>
-      <td class="lt c-coach"><div class="nm">${c.coach}<span class="role${emp?'':' fa'}">${role}</span>${pcChip(c)}</div><div class="mt"><span class="dot" style="background:${col}"></span>${meta}</div>${(c._understudies&&c._understudies.length)?`<div class="under">${c._understudies.map(u=>`<span class="uc" data-u="${encodeURIComponent(u.coach)}">${u.role} of record: ${u.coach}</span>`).join('')}</div>`:''}</td>${cells}</tr>`;
+      <td class="lt c-coach"><div class="nm">${c.coach}<span class="role${emp?'':' fa'}">${role}</span>${pcChip(c)}</div><div class="mt"><span class="dot" style="background:${col}"></span>${meta}</div>${(c._understudies&&c._understudies.length)?`<div class="under">${c._understudies.map(u=>`<span class="uc" data-u="${encodeURIComponent(u.coach)}">${u.role} of record: ${u.coach}</span>`).join('')}</div>`:''}${bsch?`<div class="under"><span class="uc" data-u="${encodeURIComponent(bsch.name)}">${side==='offense'?'offense':'defense'}: ${bsch.name}</span></div>`:''}</td>${cells}</tr>`;
   }).join('');
   document.getElementById('tbody').innerHTML=rows||`<tr><td colspan="20" style="padding:40px;text-align:center;color:var(--faint)">No ${side==='offense'?'play-callers':'coordinators'} match${SEARCH?' “'+SEARCH+'”':' this filter'}.</td></tr>`;
   document.querySelectorAll('#tbody tr[data-c]').forEach(tr=>tr.onclick=()=>openSheet(decodeURIComponent(tr.getAttribute('data-c'))));
