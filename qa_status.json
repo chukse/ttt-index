@@ -1,1 +1,1 @@
-{"qbir": "PASS", "coaches": "PASS", "coaches_college": "WARN", "prospects": "WARN", "as_of": "2026-12-22T06:04", "summary": "2 pass / 2 warn / 0 fail"}
+{"qbir": "FAIL", "coaches": "PASS", "coaches_college": "WARN", "prospects": "WARN", "as_of": "2026-12-24T09:10", "summary": "1 pass / 2 warn / 1 fail", "held": ["qbir"]}
