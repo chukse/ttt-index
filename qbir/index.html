@@ -543,7 +543,7 @@ function updateStatus(){
   function toCSV(){
     const fcols=["Efficiency","Mobility","Pressure","Carry","Track record","Availability","Env. help"];
     const skeys=Array.from(new Set(DATA.qbs.flatMap(q=>Object.keys(q.stats||{}))));
-    const head=["rank","qb","team","games","dropbacks","qbir","reliability","pts_per_game_vs_avg","turnover_luck"]
+    const head=["rank","qb","team","games","dropbacks","grade","reliability","pts_per_game_vs_avg","turnover_luck"]
       .concat(fcols.map(f=>"factor_"+f.toLowerCase().replace(/[^a-z]/g,''))).concat(skeys);
     const esc=v=>v==null?'':(/[",\n]/.test(''+v)?'"'+(''+v).replace(/"/g,'""')+'"':''+v);
     const rows=[...DATA.qbs].sort((a,b)=>a.rank-b.rank).map(q=>[
