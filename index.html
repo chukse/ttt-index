@@ -180,7 +180,7 @@ a{color:inherit;text-decoration:none}
 @media (max-width:820px){.scards{grid-template-columns:1fr;gap:14px}.qcard .qnm{font-size:46px}}
 .prod .ptag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--up);border:1px solid var(--line2);border-radius:4px;padding:3px 9px;margin:2px 0 16px}
 /* product preview modules — Coach Index + Prospect Index live mini-boards */
-.previews{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 @media (max-width:820px){.previews{grid-template-columns:1fr}}
 .pmod{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:22px 22px 20px;transition:border-color .15s}
 .pmod:hover{border-color:var(--gold)}
@@ -207,7 +207,6 @@ a{color:inherit;text-decoration:none}
   <div class="navlinks">
     <a href="qbir/">QBIR</a>
     <a href="coaches/">Coaches</a>
-    <a href="prospects/">Prospects</a>
     <a href="brain.html">Ask</a>
     <a href="api.html">API</a>
     <a href="method.html">Method</a>
@@ -242,12 +241,14 @@ a{color:inherit;text-decoration:none}
       <div class="mboard" id="coachmini"></div>
       <div class="pmfoot"><span class="ptag">Free · full board</span><a class="pmgo" href="coaches/">All coaches →</a></div>
     </div>
+    <!-- Prospect Index module hidden for now — restore by uncommenting
     <div class="pmod">
       <div class="pmhead"><h3>Prospect Index</h3><a href="prospects/">Full board →</a></div>
       <div class="pmsub">Draft-eligible college QBs mapped to the NFL careers before them — a production score plus the odds each becomes a pro.</div>
       <div class="mboard" id="prospectmini"></div>
       <div class="pmfoot"><span class="ptag">Free · full board</span><a class="pmgo" href="prospects/">All prospects →</a></div>
     </div>
+    -->
   </div>
   <div class="coming">
     <span class="ck">Next up</span>
@@ -292,7 +293,7 @@ a{color:inherit;text-decoration:none}
   <span class="fstars" id="fs" aria-hidden="true"></span>
   <span class="fb">Throw in the Towel</span>
   <span class="ft2">Sports stories told through data.</span>
-  <nav class="fr"><a href="qbir/">QBIR</a><a href="coaches/">Coaches</a><a href="prospects/">Prospects</a><a href="method.html">Method</a><a href="brain.html">Towel Brain</a><a href="api.html">API</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="https://throwinthetowel214.substack.com" target="_blank" rel="noopener">Substack</a></nav>
+  <nav class="fr"><a href="qbir/">QBIR</a><a href="coaches/">Coaches</a><a href="method.html">Method</a><a href="brain.html">Towel Brain</a><a href="api.html">API</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="https://throwinthetowel214.substack.com" target="_blank" rel="noopener">Substack</a></nav>
   <p style="flex-basis:100%;color:var(--faint);font-size:12px;line-height:1.5;margin-top:4px">Ratings are Throw in the Towel's own derived metrics, for informational and entertainment purposes only — not betting or financial advice. Independent and not affiliated with or endorsed by the NFL, NCAA, or any team. Data from public sources.</p>
 </div></footer>
 <script id="landing-peek" type="application/json">{"meta":{"season":2026,"through_week":16,"n":45},"cards":[{"rank":1,"name":"B.Purdy","last":"Purdy","team":"SF","games":14,"db":441,"grade":98.9,"prev_rank":1,"lenses":{"Pure Thrower":67,"Ball Placement":59,"Make It Happen":62}},{"rank":2,"name":"J.Burrow","last":"Burrow","team":"CIN","games":15,"db":565,"grade":92.4,"prev_rank":2,"lenses":{"Pure Thrower":62,"Ball Placement":63,"Make It Happen":58}},{"rank":3,"name":"J.Allen","last":"Allen","team":"BUF","games":15,"db":489,"grade":91.8,"prev_rank":4,"lenses":{"Pure Thrower":50,"Ball Placement":57,"Make It Happen":64}}],"coach_top":[{"rank":1,"coach":"Liam Coen","team":"JAX","value":4.1},{"rank":2,"coach":"Ben Johnson","team":"CHI","value":4.1},{"rank":3,"coach":"Kyle Shanahan","team":"SF","value":3.7},{"rank":4,"coach":"Dan Campbell","team":"DET","value":2.6},{"rank":5,"coach":"Joe Brady","team":"BUF","value":2.3}],"prospect_top":[{"rank":1,"player":"Darian Mensah","team":"Miami","score":85.6,"make_it":28},{"rank":2,"player":"Devon Dampier","team":"Utah","score":75.1,"make_it":17},{"rank":3,"player":"Sam Leavitt","team":"LSU","score":73.3,"make_it":11},{"rank":4,"player":"Gunner Stockton","team":"Georgia","score":72.0,"make_it":16},{"rank":5,"player":"Trinidad Chambliss","team":"Ole Miss","score":71.1,"make_it":3}],"qbs":[{"rank":1,"name":"B.Purdy","team":"SF","grade":98.9},{"rank":2,"name":"J.Burrow","team":"CIN","grade":92.4},{"rank":3,"name":"J.Allen","team":"BUF","grade":91.8},{"rank":4,"name":"L.Jackson","team":"BAL","grade":91.3},{"rank":5,"name":"D.Maye","team":"NE","grade":89.9},{"rank":6,"name":"D.Prescott","team":"DAL","grade":87.8},{"rank":7,"name":"J.Love","team":"GB","grade":85.4},{"rank":8,"name":"C.Williams","team":"CHI","grade":85.2},{"rank":9,"name":"C.Stroud","team":"HOU","grade":84.8},{"rank":10,"name":"J.Goff","team":"DET","grade":84.6},{"rank":11,"name":"K.Cousins","team":"MIN","grade":83.7},{"rank":12,"name":"P.Mahomes","team":"KC","grade":81.4},{"rank":13,"name":"T.Lawrence","team":"JAX","grade":80.1},{"rank":14,"name":"B.Young","team":"CAR","grade":79.8},{"rank":15,"name":"S.Darnold","team":"SEA","grade":79.4}]}</script>
